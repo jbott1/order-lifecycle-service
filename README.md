@@ -28,16 +28,19 @@ You need Java 21. The Maven wrapper downloads the right Maven version.
 | --- | --- |
 | [docs/contract.md](docs/contract.md) | The rules every implementation must follow |
 | [docs/guide.md](docs/guide.md) | How to build the state machine, one test group at a time |
+| [docs/backlog.md](docs/backlog.md) | What is left to build, in order |
 | [docs/decisions](docs/decisions) | Why the design is the way it is |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to propose a change |
 
 ## Roadmap
 
 1. **State machine:** plain Java, with a test for each failure case.
-2. **Service:** Spring Boot, OpenAPI, PostgreSQL and public CI.
+2. **Service:** Spring Boot, OpenAPI and PostgreSQL.
 3. **Kafka:** events from a topic, with duplicate and replay tests.
 4. **Kubernetes:** containers and a small local cluster.
 5. **AWS:** a short recorded demo, only if it is still useful.
+
+The [backlog](docs/backlog.md) breaks each step into items and says when each is done.
 
 ## How AI was used
 
