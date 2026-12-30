@@ -1,0 +1,44 @@
+# Order lifecycle service
+
+Keeps an order's state correct when broker events arrive late, twice, out of order or not at all.
+
+The service answers two questions about every order:
+
+1. What state is it in?
+2. What is safe to do next?
+
+The second question matters most. If a broker never replies, sending the order again could buy twice. The service has no "resubmit" answer on purpose.
+
+> **Status:** step 1 of 5. The contract and tests exist. The state machine is not written yet, so the tests fail.
+
+The broker is fictional and all data is simulated. This project cannot place real orders and is not trading advice.
+
+## Run the tests
+
+You need Java 21. The Maven wrapper downloads the right Maven version.
+
+```bash
+./mvnw test          # macOS, Linux
+.\mvnw.cmd test      # Windows
+```
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| [docs/contract.md](docs/contract.md) | The rules every implementation must follow |
+| [docs/guide.md](docs/guide.md) | How to build the state machine, one test group at a time |
+| [docs/decisions](docs/decisions) | Why the design is the way it is |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to propose a change |
+
+## Roadmap
+
+1. **State machine:** plain Java, with a test for each failure case.
+2. **Service:** Spring Boot, OpenAPI, PostgreSQL and public CI.
+3. **Kafka:** events from a topic, with duplicate and replay tests.
+4. **Kubernetes:** containers and a small local cluster.
+5. **AWS:** a short recorded demo, only if it is still useful.
+
+## How AI was used
+
+Claude drafted the contract, tests and documents. The state machine is written by the repository owner. Update this section whenever that changes.
