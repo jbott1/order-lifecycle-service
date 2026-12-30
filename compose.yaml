@@ -1,0 +1,18 @@
+# Everything here is for one computer. Data is lost when a container is removed.
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: local-only
+    ports: ["127.0.0.1:5432:5432"]
+
+  kafka:
+    image: apache/kafka:4.4.0
+    ports: ["127.0.0.1:9092:9092"]
+
+  dynamodb:
+    image: amazon/dynamodb-local:3.3.2
+    command: -jar DynamoDBLocal.jar -inMemory -sharedDb
+    ports: ["127.0.0.1:8000:8000"]

@@ -1,0 +1,96 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Order history searches. Simulated orders only.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    NoEcho: true
+    Description: Receives a message if this account is about to cost money
+
+Resources:
+  # AWS gives every account 25 read and 25 write units a month for free, in each region.
+  # Each table and each index uses its own units. Here they add up to 20 of each.
+  HistoryTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: order-history
+      BillingMode: PROVISIONED
+      ProvisionedThroughput: { ReadCapacityUnits: 5, WriteCapacityUnits: 5 }
+      AttributeDefinitions:
+        - { AttributeName: order_id, AttributeType: S }
+        - { AttributeName: sequence, AttributeType: N }
+      KeySchema:
+        - { AttributeName: order_id, KeyType: HASH }
+        - { AttributeName: sequence, KeyType: RANGE }
+
+  LatestTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: order-latest
+      BillingMode: PROVISIONED
+      ProvisionedThroughput: { ReadCapacityUnits: 5, WriteCapacityUnits: 5 }
+      AttributeDefinitions:
+        - { AttributeName: order_id, AttributeType: S }
+        - { AttributeName: status, AttributeType: S }
+        - { AttributeName: reconcile, AttributeType: S }
+        - { AttributeName: changed_at, AttributeType: S }
+      KeySchema:
+        - { AttributeName: order_id, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: by-status
+          KeySchema:
+            - { AttributeName: status, KeyType: HASH }
+            - { AttributeName: changed_at, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+          ProvisionedThroughput: { ReadCapacityUnits: 5, WriteCapacityUnits: 5 }
+        - IndexName: to-reconcile
+          KeySchema:
+            - { AttributeName: reconcile, KeyType: HASH }
+            - { AttributeName: changed_at, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+          ProvisionedThroughput: { ReadCapacityUnits: 5, WriteCapacityUnits: 5 }
+
+  SearchFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: build/
+      Handler: order_history.aws_handler.handler
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 10
+      LoggingConfig:
+        LogGroup: !Ref SearchLogs
+      Environment:
+        Variables:
+          ORDER_HISTORY_DATABASE: aws
+      # Not written yet. See aws/guide.md, "Write the two missing parts".
+      # 1. Policies: what this function may do to the two tables.
+      # 2. FunctionUrlConfig: who may call it over HTTPS.
+
+  SearchLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+
+  CostAlert:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: 1, Unit: USD }
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 50
+          Subscribers:
+            - { SubscriptionType: EMAIL, Address: !Ref AlertEmail }
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 10
+          Subscribers:
+            - { SubscriptionType: EMAIL, Address: !Ref AlertEmail }
