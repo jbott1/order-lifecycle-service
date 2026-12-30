@@ -33,8 +33,8 @@ You need Java 21. The Maven wrapper downloads the right Maven version.
 
 ## Roadmap
 
-1. **State machine:** plain Java, with a test for each failure case.
-2. **Service:** Spring Boot, OpenAPI, PostgreSQL and public CI.
+1. **State machine:** plain Java, with a test for each failure case and public CI.
+2. **Service:** Spring Boot, OpenAPI and PostgreSQL.
 3. **Kafka:** events from a topic, with duplicate and replay tests.
 4. **Kubernetes:** containers and a small local cluster.
 5. **AWS:** a short recorded demo, only if it is still useful.
