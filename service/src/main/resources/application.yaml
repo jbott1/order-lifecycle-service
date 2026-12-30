@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: order-lifecycle-service
+  datasource:
+    # The database from compose.yaml. It holds simulated data and accepts connections from this computer only.
+    url: jdbc:postgresql://localhost:5432/orders
+    username: orders
+    password: local-only
+  mvc:
+    problemdetails:
+      enabled: true

@@ -6,7 +6,7 @@ What is left to build, in order. Finish a phase before starting the next, becaus
 
 - **Owner:** *Repository owner* items hold the main design decisions, so the owner writes them. *Open* items can be done by anyone.
 - **Size:** S, M or L compares items with each other. It is not a time estimate.
-- **Free and local:** everything before phase 6 runs on one computer with free tools. Java tests run locally with `./mvnw verify`, and Python tests with `uv run python -m pytest`. There is no hosted CI.
+- **Free and local:** everything before phase 6 runs on one computer with free tools. Java tests run locally with `./mvnw verify` and `./mvnw -f service/pom.xml verify`, and Python tests with `uv run python -m pytest`. There is no hosted CI.
 
 ## Phase 1: State machine
 
@@ -24,17 +24,17 @@ Plain Java, no framework. Follow [the guide](guide.md).
 
 ## Phase 2: Service and database
 
-The first version worth demonstrating. The state machine stays free of Spring and SQL.
+The first version worth demonstrating. Follow [its guide](../service/guide.md). The state machine stays free of Spring and SQL.
 
 | ID | Item | Owner | Size | Done when |
 | --- | --- | --- | --- | --- |
-| 2.1 | Spring Boot application with a health endpoint | Open | S | It starts with one documented command |
-| 2.2 | PostgreSQL in Docker Compose | Open | S | `docker compose up` gives any computer the same database |
-| 2.3 | Schema and migrations: orders, plus an append-only event history | Open | M | An empty database is built entirely by migrations |
+| 2.1 | Spring Boot application with a health endpoint. Done | Open | S | It starts with one documented command |
+| 2.2 | PostgreSQL in Docker Compose. Done | Open | S | `docker compose up` gives any computer the same database |
+| 2.3 | Schema and migrations: orders, plus an append-only event history. Done | Open | M | An empty database is built entirely by migrations |
 | 2.4 | Move duplicate detection to a unique key on order ID and event ID, and decide how long to keep IDs | Repository owner | M | The database refuses a repeated event, and a decision record covers retention |
 | 2.5 | Save the order and its event in one transaction, with a version check on the order | Repository owner | M | A test applies events from two threads and loses no fill |
-| 2.6 | REST API: submit an order, post an event, read an order with its history and safe next action | Open | M | OpenAPI documentation is generated and errors have one format |
-| 2.7 | Integration tests against a real PostgreSQL using Testcontainers | Open | M | They run in `./mvnw verify` |
+| 2.6 | REST API: submit an order, post an event, read an order with its history and safe next action. Written, and works once 2.4 and 2.5 do | Open | M | OpenAPI documentation is generated and errors have one format |
+| 2.7 | Integration tests against a real PostgreSQL using Testcontainers. Done | Open | M | They run in `./mvnw -f service/pom.xml verify` |
 | 2.8 | Demo script: a duplicate, a late acknowledgement and a cancel race | Open | S | One command shows each case and the README explains the output |
 
 ## Phase 3: Kafka

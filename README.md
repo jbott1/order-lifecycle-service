@@ -29,6 +29,7 @@ You need Java 21. The Maven wrapper downloads the right Maven version.
 | [docs/contract.md](docs/contract.md) | The rules every implementation must follow |
 | [docs/guide.md](docs/guide.md) | How to build the state machine, one test group at a time |
 | [docs/backlog.md](docs/backlog.md) | What is left to build, in order |
+| [service](service/README.md) | The web service and its PostgreSQL database, with their own guide |
 | [python](python/README.md) | The fictional broker and the order history service, with their own guide |
 | [docs/decisions](docs/decisions) | Why the design is the way it is |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to propose a change |
@@ -46,4 +47,4 @@ The [backlog](docs/backlog.md) breaks each step into items and says when each is
 
 ## How AI was used
 
-Claude drafted the contracts, tests and documents. In `python`, Claude also wrote the database tables, the web API, the Kafka connection and most of the AWS template. The state machine and the Python core logic are written by the repository owner. Update this section whenever that changes.
+Claude drafted the contracts, tests and documents. In `service`, Claude also wrote the tables and the web API. In `python`, Claude also wrote the database tables, the web API, the Kafka connection and most of the AWS template. The state machine, the code that saves orders and the Python core logic are written by the repository owner. Update this section whenever that changes.
