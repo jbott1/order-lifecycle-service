@@ -1,0 +1,10 @@
+# Everything here is for one computer. Data is lost when a container is removed.
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    ports: ["127.0.0.1:9092:9092"]
+
+  dynamodb:
+    image: amazon/dynamodb-local:3.3.2
+    command: -jar DynamoDBLocal.jar -inMemory -sharedDb
+    ports: ["127.0.0.1:8000:8000"]

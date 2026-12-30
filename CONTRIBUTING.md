@@ -11,6 +11,7 @@
 - Changing a rule? Update the contract and its test first, then the code.
 - Never weaken a test to make it pass. If a test is wrong, say why in the commit message.
 - Record a decision in `docs/decisions` when you choose between real alternatives.
+- Working in `python`? Its [contract](python/contract.md) and tests follow the same rules. Run `uv run python -m pytest` there.
 - Keep the state machine pure: no clock, database, network or logging.
 
 ## Before you commit

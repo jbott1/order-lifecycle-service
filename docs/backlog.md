@@ -1,12 +1,12 @@
 # Backlog
 
-What is left to build, in order. Finish a phase before starting the next, because each one depends on the one before.
+What is left to build, in order. Finish a phase before starting the next, because each one depends on the one before. Phase 5 is the exception, and says which items can start early.
 
-**Status:** planned. Only the contract and tests exist today.
+**Status:** planned. Only the contracts, tests and starter code exist today.
 
 - **Owner:** *Repository owner* items hold the main design decisions, so the owner writes them. *Open* items can be done by anyone.
 - **Size:** S, M or L compares items with each other. It is not a time estimate.
-- **Free and local:** everything runs on one computer with free tools. Tests run locally with `./mvnw verify`. There is no hosted CI.
+- **Free and local:** everything before phase 6 runs on one computer with free tools. Java tests run locally with `./mvnw verify`, and Python tests with `uv run python -m pytest`. There is no hosted CI.
 
 ## Phase 1: State machine
 
@@ -43,10 +43,10 @@ Kafka redelivers messages, which is the problem the state machine is built to ha
 
 | ID | Item | Owner | Size | Done when |
 | --- | --- | --- | --- | --- |
-| 3.1 | Add a single-node Kafka to Docker Compose | Open | S | It starts beside PostgreSQL |
+| 3.1 | Single-node Kafka in Docker Compose. Done, in `compose.yaml` | Open | S | It starts beside PostgreSQL |
 | 3.2 | Decide the topic, event format and message key, using order ID as the starting point | Repository owner | S | A decision record explains what ordering the key does and does not guarantee |
 | 3.3 | Consumer that commits its offset only after the database transaction | Repository owner | M | Stopping it mid-stream loses nothing and counts nothing twice |
-| 3.4 | Fictional broker that sends late, repeated and reordered events | Open | M | A seed makes every run repeatable |
+| 3.4 | Send the fictional broker's events (5.1) to the topic, in the format chosen in 3.2 | Open | S | The same seed sends the same events |
 | 3.5 | Dead-letter topic for messages that cannot be read | Open | S | One bad message does not block the rest |
 | 3.6 | Replay test: read the whole topic again from the start | Open | M | Every order ends in the same state as before |
 | 3.7 | Metrics for events by outcome, consumer lag and orders needing reconciliation | Open | S | They are visible from the running service |
@@ -64,14 +64,42 @@ Kept small on purpose. One service does not need Kubernetes. It earns its place 
 
 PostgreSQL and Kafka stay in Docker Compose. Running them well inside a cluster is a separate problem that this project does not try to solve.
 
+## Phase 5: Order history in Python
+
+A second service that makes orders searchable. Follow [its guide](../python/guide.md). The reasons are in [decision 3](decisions/0003-order-history-in-dynamodb.md).
+
+Items 5.1 to 5.6 need only phase 1. Items 5.7 and 5.8 need phase 3.
+
+| ID | Item | Owner | Size | Done when |
+| --- | --- | --- | --- | --- |
+| 5.1 | Fictional broker: repeat and reorder events | Repository owner | S | `test_1_broker.py` passes |
+| 5.2 | Read an order change and refuse a bad one | Repository owner | S | `test_2_reading.py` passes |
+| 5.3 | Save changes and list one order's history | Repository owner | M | `test_3_saving.py` passes |
+| 5.4 | Search by status and by need for reconciliation | Repository owner | M | `test_4_searching.py` and `test_6_api.py` pass |
+| 5.5 | Kafka consumer that saves before it commits | Repository owner | S | `test_5_consumer.py` passes |
+| 5.6 | Run the tests against DynamoDB in Docker, then load and search the sample orders | Repository owner | S | The tests pass, and `order-006` is listed for reconciliation |
+| 5.7 | Java: store each outgoing change in the same transaction as its event, then send it to `order-changes` | Repository owner | M | Stopping the service at any point loses no change |
+| 5.8 | Demo of the whole path: broker, order service, history and search | Open | M | One command runs it, and killing the consumer midway changes nothing |
+
+## Phase 6: AWS
+
+Optional, after item 5.6. **It can cost money**, so read [the AWS guide](../python/aws/guide.md) and decide first.
+
+| ID | Item | Owner | Size | Done when |
+| --- | --- | --- | --- | --- |
+| 6.1 | Give the search function the least access it needs, and make callers sign in | Repository owner | S | `test_7_aws.py` passes |
+| 6.2 | Deploy, load the sample orders and search them | Repository owner | M | A signed request works and an unsigned one is refused |
+| 6.3 | Record the demo, then delete everything | Repository owner | S | The recording is linked from the README and nothing is left running |
+
 ## Later, only if useful
 
-- A short recorded demo on AWS. This can cost money, so it needs a decision first.
 - A reconciliation job that asks the fictional broker what it has.
 - A page that shows an order's history.
 
 ## Not planned
 
 - Real brokers, real orders or real market data.
-- Splitting the service into several services.
+- Splitting the order service into several services. The history service only reads what it reports.
 - A service mesh, Helm charts or a hosted cluster.
+- Hosted Kafka. It is billed for every hour it exists.
+- AI search. The three searches do not need it, and a hosted model would cost money.

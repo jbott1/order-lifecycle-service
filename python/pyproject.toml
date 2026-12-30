@@ -1,0 +1,26 @@
+[project]
+name = "order-history"
+version = "0.1.0"
+description = "Keeps a searchable history of simulated orders, plus the fictional broker that sends their events"
+requires-python = ">=3.13"
+dependencies = ["boto3>=1.40", "fastapi>=0.115", "mangum>=0.19"]
+
+[project.optional-dependencies]
+# Left out of the AWS package, which only answers searches.
+local = ["confluent-kafka>=2.12", "uvicorn>=0.35"]
+
+[dependency-groups]
+dev = ["httpx2", "moto[dynamodb]>=5.1", "pytest>=8.4", "pyyaml>=6.0", "ruff>=0.13"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["fictional_broker", "order_history"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110

@@ -5,3 +5,11 @@ target/
 .env
 .env.*
 .DS_Store
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+python/aws/build/
+.aws-sam/
+# Holds the alert email address
+samconfig.toml
