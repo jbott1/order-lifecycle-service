@@ -1,0 +1,5 @@
+# Development guidance
+
+Read README.md, CONTRIBUTING.md, docs/contract.md, and docs/guide.md. Use the existing contract-first workflow. Prefer the smallest complete change: reuse current types and pure methods, preserve idempotency, unknown state, conflicts and event-order invariants, and do not add a service or dependency for speculative needs. Never weaken contract tests. The learner-owned state-machine and persistence exercises remain learner-owned unless requested otherwise. This is a fictional broker; no real order submission or account data.
+
+When available, use the shared lean-engineering and graph-navigation skills (inspired by [Ponytail](https://github.com/DietrichGebert/ponytail) and [Graphify](https://github.com/Graphify-Labs/graphify)). Use a current, local source-only graph to trace Java/Python interfaces, calls and tests on larger tasks. Graph results may miss dynamic or ambiguous callers, so verify the source and run the applicable CONTRIBUTING.md checks. For small changes direct search is enough. Do not install an agent hook or commit generated graphs. No secrets, personal data or live database introspection.
